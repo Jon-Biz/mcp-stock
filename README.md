@@ -130,17 +130,18 @@ The server includes comprehensive error handling with:
 
 ### Logging
 
-Logs are written to `stockflow_v2.log` in the current directory. The log includes:
-- Server startup/shutdown events
-- API calls and responses
-- Error messages and stack traces
-- Retry attempts
+Logs are written to **stderr only** to avoid interfering with MCP's JSON-RPC communication on stdout. The server automatically suppresses console output from the `yahoo-finance2` library to prevent protocol corruption.
+
+**Note**: Due to MCP communication requirements, no log files are created. All logging output goes to stderr and will be visible in your terminal when running the server directly.
 
 ### Environment Variables
 
 While not required, you can optionally set these environment variables:
 - `NODE_ENV`: Set to 'development' for more verbose logging
-- `LOG_LEVEL`: Control logging verbosity
+
+### Console Output Suppression
+
+The server automatically suppresses `console.log`, `console.warn`, and `console.info` output from dependencies (particularly `yahoo-finance2`) that could interfere with MCP communication. Only critical errors are redirected to stderr.
 
 ## MCP Integration
 
@@ -164,6 +165,35 @@ Add this server to your MCP client configuration. Example for Claude Desktop:
 }
 ```
 
+## Differences from Python Version
+
+This JavaScript version maintains API compatibility with the Python version while making these adaptations:
+
+1. **Library Changes**:
+   - `yfinance` → `yahoo-finance2`
+   - `pandas` → Native JavaScript arrays and objects
+   - `mcp.server` → `@modelcontextprotocol/sdk`
+
+2. **Technical Indicators**:
+   - Uses `technicalindicators` library instead of manual pandas calculations
+   - Same calculation methods and periods for compatibility
+
+3. **Error Handling**:
+   - JavaScript Promises instead of Python async/await syntax
+   - Similar retry logic and error classification
+
+4. **Data Formats**:
+   - JSON-compatible data structures throughout
+   - ISO date formatting for consistency
+
+5. **Console Output Management**:
+   - Automatic suppression of library debug output to prevent MCP protocol interference
+   - All logging redirected to stderr to maintain clean stdout for JSON-RPC communication
+
+6. **Filesystem Independence**:
+   - No log file creation (logs to stderr only)
+   - Works in read-only and sandboxed environments
+
 ## Troubleshooting
 
 ### Common Issues
@@ -171,13 +201,23 @@ Add this server to your MCP client configuration. Example for Claude Desktop:
 1. **Module Not Found Errors**: Ensure you have Node.js 18+ and all dependencies installed
 2. **API Rate Limits**: Yahoo Finance may rate limit requests; the server includes retry logic
 3. **Network Timeouts**: Check your internet connection if API calls fail consistently
+4. **JSON Parse Errors in MCP Client**: This usually indicates console output is interfering with MCP communication - the server now automatically suppresses such output
+5. **Read-Only Filesystem Errors**: The server no longer attempts to write log files and should work in sandboxed environments
 
 ### Debug Mode
 
-Run with additional logging:
+The server logs to stderr by default. To see more detailed output, run your MCP client with verbose logging enabled, or run the server directly to see stderr output:
+
 ```bash
-NODE_ENV=development node index.js
+node index.js
 ```
+
+### MCP Communication Issues
+
+If you see JSON parsing errors in your MCP client logs:
+- Ensure no other applications are writing to stdout
+- Verify the server is running with the console output suppression (built-in)
+- Check that you're using the latest version of the server code
 
 ## Contributing
 
