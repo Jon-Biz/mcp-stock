@@ -1,0 +1,46 @@
+{
+  "name": "stockflow-mcp-server",
+  "version": "1.0.0",
+  "description": "A Model Context Protocol server for financial data using Yahoo Finance",
+  "type": "module",
+  "main": "index.js",
+  "bin": {
+    "stockflow-server": "./index.js"
+  },
+  "scripts": {
+    "start": "node index.js",
+    "build": "echo 'No build step required for pure JavaScript'",
+    "dev": "node --watch index.js",
+    "test": "echo 'No tests specified' && exit 0"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.17.4",
+    "yahoo-finance2": "^2.13.3",
+    "technicalindicators": "^3.1.0"
+  },
+  "devDependencies": {
+    "@types/node": "^20.0.0"
+  },
+  "keywords": [
+    "mcp",
+    "model-context-protocol",
+    "finance",
+    "stock-data",
+    "yahoo-finance",
+    "technical-indicators",
+    "financial-analysis"
+  ],
+  "author": "Your Name",
+  "license": "MIT",
+  "engines": {
+    "node": ">=18.0.0"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/yourusername/stockflow-mcp-server.git"
+  },
+  "bugs": {
+    "url": "https://github.com/yourusername/stockflow-mcp-server/issues"
+  },
+  "homepage": "https://github.com/yourusername/stockflow-mcp-server#readme"
+}
